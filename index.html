@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Static Quiz App</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+    </style>
+</head>
+<body class="p-4">
+    <div id="app" class="bg-white p-8 rounded-3xl shadow-2xl max-w-xl w-full text-gray-800">
+        <h1 class="text-4xl font-extrabold text-center mb-6 text-gray-900">Static Quiz</h1>
+
+        <!-- Input and Generation Section -->
+        <div id="setup-container" class="space-y-4">
+            <p class="text-center text-gray-600">Click the button below to start the quiz!</p>
+            <button id="generate-button" class="w-full bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">
+                Start Quiz
+            </button>
+        </div>
+
+        <!-- Quiz Section -->
+        <div id="quiz-container" class="hidden">
+            <h2 id="question-text" class="text-xl font-semibold mb-6 text-gray-700"></h2>
+            <div id="options-container" class="grid grid-cols-1 gap-4">
+                <!-- Answer options will be dynamically inserted here -->
+            </div>
+            <p id="feedback-text" class="mt-4 text-center font-medium h-6 text-lg"></p>
+            <div class="mt-6 flex justify-between items-center">
+                <p id="score-text" class="text-xl font-bold text-gray-600">Score: 0</p>
+                <button id="next-button" class="bg-gray-300 text-gray-600 px-6 py-3 rounded-xl font-bold cursor-not-allowed transition-all duration-300" disabled>Next</button>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results-container" class="hidden text-center">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">Quiz Finished!</h2>
+            <p id="final-score-text" class="text-2xl mb-6 text-gray-700"></p>
+            <button id="generate-new-button" class="bg-green-500 text-white px-6 py-3 rounded-xl font-bold hover:bg-green-600 focus:outline-none focus:ring-4 focus:ring-green-300 transition-all duration-300">Start a New Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Get references to all the HTML elements
+            const generateButton = document.getElementById('generate-button');
+            const generateNewButton = document.getElementById('generate-new-button');
+            const setupContainer = document.getElementById('setup-container');
+            const quizContainer = document.getElementById('quiz-container');
+            const resultsContainer = document.getElementById('results-container');
+            const questionText = document.getElementById('question-text');
+            const optionsContainer = document.getElementById('options-container');
+            const feedbackText = document.getElementById('feedback-text');
+            const scoreText = document.getElementById('score-text');
+            const nextButton = document.getElementById('next-button');
+            const finalScoreText = document.getElementById('final-score-text');
+
+            // Hardcoded quiz data
+            const quizData = [
+                {
+                    question: "What is the capital of France?",
+                    options: ["Berlin", "Madrid", "Paris", "Rome"],
+                    correct: "Paris"
+                },
+                {
+                    question: "What is the largest planet in our solar system?",
+                    options: ["Earth", "Mars", "Jupiter", "Saturn"],
+                    correct: "Jupiter"
+                },
+                {
+                    question: "What is the chemical symbol for water?",
+                    options: ["O2", "H2O", "CO2", "NaCl"],
+                    correct: "H2O"
+                },
+                {
+                    question: "Who wrote 'To Kill a Mockingbird'?",
+                    options: ["Harper Lee", "Mark Twain", "Ernest Hemingway", "J.K. Rowling"],
+                    correct: "Harper Lee"
+                },
+                {
+                    question: "What is the boiling point of water in Celsius?",
+                    options: ["0°C", "50°C", "100°C", "212°C"],
+                    correct: "100°C"
+                }
+            ];
+
+            // Initialize state variables
+            let currentQuestionIndex = 0;
+            let score = 0;
+
+            // Function to start the quiz
+            const startQuiz = () => {
+                currentQuestionIndex = 0;
+                score = 0;
+                scoreText.textContent = `Score: 0`;
+                setupContainer.classList.add('hidden');
+                resultsContainer.classList.add('hidden');
+                quizContainer.classList.remove('hidden');
+                loadQuestion();
+            };
+
+            // Function to load the current question and options
+            const loadQuestion = () => {
+                const currentQuiz = quizData[currentQuestionIndex];
+                questionText.textContent = currentQuiz.question;
+                optionsContainer.innerHTML = '';
+                feedbackText.textContent = '';
+                nextButton.disabled = true;
+                nextButton.classList.remove('bg-blue-500', 'hover:bg-blue-600', 'focus:ring-blue-300');
+                nextButton.classList.add('bg-gray-300', 'text-gray-600', 'cursor-not-allowed');
+
+                currentQuiz.options.forEach(option => {
+                    const button = document.createElement('button');
+                    button.textContent = option;
+                    button.classList.add('bg-gray-100', 'text-gray-800', 'p-4', 'rounded-xl', 'text-left', 'font-medium', 'hover:bg-gray-200', 'transition-colors', 'duration-200', 'focus:outline-none', 'focus:ring-2', 'focus:ring-blue-500');
+                    button.addEventListener('click', () => selectAnswer(button, option, currentQuiz.correct));
+                    optionsContainer.appendChild(button);
+                });
+            };
+
+            // Function to handle a user selecting an answer
+            const selectAnswer = (button, selectedOption, correctAnswer) => {
+                // Disable all option buttons after a selection
+                document.querySelectorAll('#options-container button').forEach(btn => {
+                    btn.disabled = true;
+                    btn.classList.add('cursor-not-allowed');
+                });
+
+                // Check if the selected answer is correct and update score/UI
+                if (selectedOption === correctAnswer) {
+                    score++;
+                    button.classList.remove('bg-gray-100', 'hover:bg-gray-200', 'focus:ring-blue-500');
+                    button.classList.add('bg-green-500', 'text-white', 'scale-105');
+                    feedbackText.textContent = 'Correct!';
+                } else {
+                    button.classList.remove('bg-gray-100', 'hover:bg-gray-200', 'focus:ring-blue-500');
+                    button.classList.add('bg-red-500', 'text-white');
+                    feedbackText.textContent = `Incorrect! The correct answer was "${correctAnswer}".`;
+                    // Highlight the correct answer in green
+                    document.querySelectorAll('#options-container button').forEach(btn => {
+                        if (btn.textContent === correctAnswer) {
+                            btn.classList.add('bg-green-500', 'text-white', 'scale-105');
+                        }
+                    });
+                }
+
+                scoreText.textContent = `Score: ${score}`;
+                nextButton.disabled = false;
+                nextButton.classList.remove('bg-gray-300', 'text-gray-600', 'cursor-not-allowed');
+                nextButton.classList.add('bg-blue-500', 'hover:bg-blue-600', 'text-white', 'focus:ring-blue-300');
+            };
+
+            // Function to move to the next question
+            const nextQuestion = () => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < quizData.length) {
+                    loadQuestion();
+                } else {
+                    // If all questions are answered, show the results
+                    showResults();
+                }
+            };
+
+            // Function to display the final results
+            const showResults = () => {
+                quizContainer.classList.add('hidden');
+                setupContainer.classList.add('hidden');
+                resultsContainer.classList.remove('hidden');
+                finalScoreText.textContent = `You scored ${score} out of ${quizData.length} questions!`;
+            };
+            
+            // Function to return to the quiz setup screen
+            const startNewQuiz = () => {
+                resultsContainer.classList.add('hidden');
+                setupContainer.classList.remove('hidden');
+            };
+
+            // Attach event listeners to the buttons
+            generateButton.addEventListener('click', startQuiz);
+            nextButton.addEventListener('click', nextQuestion);
+            generateNewButton.addEventListener('click', startNewQuiz);
+        });
+    </script>
+</body>
+</html>
